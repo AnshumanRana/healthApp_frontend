@@ -1,9 +1,0 @@
-apply plugin: 'com.android.library'
-apply plugin: 'expo-module-gradle-plugin'
-
-group = 'app.activity'
-version = '0.1.0'
-
-android {
-  namespace 'app.activity'
-}
