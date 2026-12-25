@@ -6,3 +6,6 @@ node_modules/
 *.p8
 *.p12
 *.mobileprovision
+
+# This repository publishes only the mobile frontend.
+/healthApp_backend/
