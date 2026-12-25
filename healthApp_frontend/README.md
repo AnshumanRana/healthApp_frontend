@@ -20,32 +20,36 @@ The first screen shows **Sample data** so the calendar is usable before granting
 1. Install Xcode and CocoaPods. Pair an unlocked iPhone with the Mac, trust the computer and enable Developer Mode on the phone.
 2. Use a unique bundle identifier in `app.json` for your Apple team. Run `npx expo prebuild --platform ios` and open the generated workspace in Xcode.
 3. Select the app target, choose a signing team that supports HealthKit, and verify the HealthKit capability under Signing & Capabilities. A paid Apple Developer team may be needed for provisioning.
-4. Run `npm run ios -- --device` and choose the phone. Keep Metro running while testing the development build.
-5. Tap **Connect to Apple Health**. Allow any combination of steps, walking and running distance, and active energy. Compare a completed day with the same date in Health. Refresh after a walk and allow time for the phone or watch to update.
-6. If a value is missing, check the metric in Health and the app's read access. HealthKit keeps read denial private. An empty response can also mean there are no samples for that day.
+4. Run `npm run ios:standalone` and choose the phone, or select your iPhone and press Run in Xcode. The shared Run scheme uses Release to embed the app. Rebuild to pick up code changes.
+5. Tap the **refresh icon** at the top right to connect to Apple Health. Allow any combination of steps, walking and running distance, and active energy. Compare a completed day with the same date in Health. Refresh after a walk and allow time for the phone or watch to update.
+6. Stop the app in Xcode, disconnect the cable and open Stride from the Home Screen with the Mac off. Close the app and reopen it. After the first Apple Health permission request, check that real activity reloads on launch and when returning to the foreground. Reinstall with Xcode when the signing profile expires.
+7. If a value is missing, check the metric in Health and the app's read access. HealthKit keeps read denial private. An empty response can also mean there are no samples for that day.
 
 ### Test on Android
 
 1. Use Android Studio, the Android SDK and JDK 17. Connect a USB debugging device running Android 14 or newer with Health Connect available.
 2. Check that a phone or fitness app has recorded activity in Health Connect. On some devices you need to enable writing in the source app.
-3. Run `npm run android -- --device`. Tap **Connect to Health Connect** and select which metrics to read.
+3. Run `npm run android -- --device`. Tap the **refresh icon** at the top right to connect to Health Connect and select which metrics to read.
 4. Check totals for yesterday and today, then revoke one permission and refresh. The remaining granted metrics should still display.
 
 Native changes require a rebuild. If you change the Expo configuration, regenerate the relevant native project with Expo prebuild. Keep native source in `modules/activity` and manifest changes in the config plugin. The generated root iOS and Android folders are ignored.
 
 ## Phase 1 · Local activity calendar
 
-**Current starter** — one screen, no account, no backend dependency. The app opens in sample mode on each launch. Connecting clears all sample readings before querying. Phone totals live in memory for the session. Refresh reads again. The app requests read access only and sends no activity to a server.
+**Current starter** — one screen, no account, no backend dependency. iPhone users see sample data until Apple Health access has been requested. Stride checks whether HealthKit needs a permission prompt, then reloads daily totals on launch and foreground when no prompt is needed. Android users connect manually. Phone totals live in memory for the session. The app requests read access only and sends no activity to a server.
 
 | Dashboard item | How it works |
 | --- | --- |
-| Steps | Daily total reported by the platform. The initial display goal is 8,000 steps. |
+| Steps | Daily total rounded to the nearest whole step after aggregation. The default is 8,000 steps. In Profile, type a whole number from 1 to 99,999, choose a preset or adjust by 500, then tap **Save goal**. The phone remembers this setting after a restart. |
 | Distance | Kilometers from HealthKit walking and running distance, or Health Connect distance across recorded activities. |
 | Active kcal | Active energy recorded by the source. Other activities can contribute. Calories are never inferred from steps in device mode. |
 | Active days | Count visible calendar dates with at least one recorded step. A partial day counts. |
-| Calendar | Current Monday–Sunday week and the preceding 12 weeks. Future cells stay blank. The selected cell has a dark border. |
-| Intensity | Recorded zero has a pale solid fill. Positive steps use four green levels split at 2,000, 4,000 and 6,000. The progress bar caps at the goal. |
-| Missing data | Outlined cells indicate missing steps. A dash indicates a missing metric. Distance or energy can be present without steps. |
+| Weekly change | The percentage on the step card compares steps from Monday through today with the same weekdays last week. It stays on the current week as you browse. A dash indicates a missing step total or a zero baseline. |
+| Calendar | Swipe across a Monday–Sunday week or tap the arrows. Select a day to update the totals and both charts. The date range covers the visible week. Goal days have checks, dashed circles indicate missing steps and future dates are disabled. |
+| Progress | The bar caps at the daily goal. Active days count dates with steps in the displayed week. |
+| Hourly charts | Each card displays one bar per local hour for the selected day. The four labels mark midnight, 6 AM, noon and 6 PM. The selected day's steps and walking/running distance are queried separately. Sample mode uses example walks. |
+| Search | Search the calendar by date, weekday, metric or step count. Tap a result to select the day. |
+| Missing data | Dashed circles indicate missing steps. A dash indicates a missing metric. Distance or energy can be present without steps. |
 
 The dashboard summarizes daily movement. Separating a walk from a run requires workout records or a dedicated session tracker. The starter reads daily aggregates, so it cannot label individual sessions or show their routes.
 
@@ -63,7 +67,8 @@ The dashboard summarizes daily movement. Separating a walk from a run requires w
 - [x] Wire read-only native queries and manual refresh for both platforms.
 - [ ] Check a signed iPhone build and an Android device against their health apps. Test full, partial and denied access, a missing provider, an empty history, a phone plus watch, and a day with zero steps.
 - [ ] Test midnight, changing time zones, leap day and daylight saving on the device. Recheck the calendar after the app resumes.
-- [ ] Decide whether to remember the selected source. For a returning user, load local totals on launch and foreground after consent. Avoid repeated prompts and clear stale data after revocation.
+- [x] Reload iPhone totals on launch and foreground without prompting returning users.
+- [ ] Verify revoked and partial permissions on a physical phone. Add Android automatic refresh after initial access.
 - [ ] Add a larger day picker for small screens and verify VoiceOver, TalkBack and larger text.
 - [ ] Decide whether Android needs more than 30 days of history and support for Android 9–13 through the Jetpack client. Check platform support before requesting extended history.
 - [ ] If separate walks and runs matter, read workout sessions with additional permission and show duration, distance and pace for each. Keep session totals separate from daily aggregates.
@@ -72,9 +77,11 @@ The dashboard summarizes daily movement. Separating a walk from a run requires w
 
 ## Phase 2 · Local profile customization
 
-1. Add a profile screen accessible from the dashboard. Start with a nickname, optional avatar, distance units and daily step goal.
+The Profile tab uses a bundled portrait and fictional identity from `src/Profile.tsx`. Tap **Step goal** to edit the local daily target. The 21-day grid uses Summary readings and ends today. Tap a square to inspect the date, steps, distance, active energy and percentage of the current goal. The darkest square represents 100% or more. Dashed squares indicate missing readings.
+
+1. Replace the sample identity with an editable nickname, optional avatar, height and weight. Add distance units.
 2. Save settings on the phone, validate a positive goal and support resetting preferences. Keep health records in the platform store.
-3. Use the goal for the progress bar and update the calendar scale and legend together. Decide whether changing the goal recolors history. Keep the underlying measurements in meters and kcal.
+3. Use the goal for the progress bar and update the calendar scale and legend together. Changing the goal updates historical progress and checks using the new target. Keep the underlying measurements in meters and kcal.
 4. Verify that edits survive a restart, switching units preserves totals and resetting the profile leaves phone records intact.
 
 **Exit check** — personalize the app offline, restart it and confirm the same preferences and activity history reappear after refresh.

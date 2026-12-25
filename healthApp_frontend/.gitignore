@@ -8,3 +8,6 @@ build/
 .DS_Store
 .env*.local
 *.tsbuildinfo
+
+# Personal learning notes stay off GitHub.
+/docs/Stride-Beginner-Guide.local.md

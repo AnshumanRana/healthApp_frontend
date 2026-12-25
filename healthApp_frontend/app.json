@@ -7,6 +7,17 @@
       "bundleIdentifier": "com.healthapp.stridelocal",
       "entitlements": { "com.apple.developer.healthkit": true },
       "infoPlist": {
+        "UIApplicationSceneManifest": {
+          "UIApplicationSupportsMultipleScenes": false,
+          "UISceneConfigurations": {
+            "UIWindowSceneSessionRoleApplication": [
+              {
+                "UISceneConfigurationName": "Stride",
+                "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).SceneDelegate"
+              }
+            ]
+          }
+        },
         "NSHealthShareUsageDescription": "Stride reads steps, walking and running distance, and active energy to show your daily totals and activity calendar on this phone."
       }
     },
@@ -18,6 +29,6 @@
         "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
       ]
     },
-    "plugins": ["./withHealthPrivacy.js"]
+    "plugins": ["./withHealthPrivacy.js", "./withIOSScene.js", "./withStandaloneIOS.js"]
   }
 }
