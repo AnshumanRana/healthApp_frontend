@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["ActivityModule"] },
+  "android": { "modules": ["app.activity.ActivityModule"] }
+}

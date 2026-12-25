@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Stride",
+    "slug": "stride-local",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.healthapp.stridelocal",
+      "entitlements": { "com.apple.developer.healthkit": true },
+      "infoPlist": {
+        "NSHealthShareUsageDescription": "Stride reads steps, walking and running distance, and active energy to show your daily totals and activity calendar on this phone."
+      }
+    },
+    "android": {
+      "package": "com.healthapp.stridelocal",
+      "permissions": [
+        "android.permission.health.READ_STEPS",
+        "android.permission.health.READ_DISTANCE",
+        "android.permission.health.READ_ACTIVE_CALORIES_BURNED"
+      ]
+    },
+    "plugins": ["./withHealthPrivacy.js"]
+  }
+}
